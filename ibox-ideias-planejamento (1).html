@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YOUBOX Pompéu — Ideias de Conteúdo + Planejamento Tático</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #fafaf8; color: #1a1a18; font-size: 15px; line-height: 1.7; }
+
+  .page { max-width: 860px; margin: 0 auto; padding: 48px 32px 80px; }
+
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: #111; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #888; font-style: italic; margin-bottom: 48px; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 40px; border-bottom: 1.5px solid #e5e3dc; padding-bottom: 0; }
+  .tab { padding: 10px 20px; font-size: 14px; cursor: pointer; border: none; background: none; font-family: inherit; color: #888; border-bottom: 2px solid transparent; margin-bottom: -1.5px; transition: all 0.15s; }
+  .tab.active { color: #111; border-bottom-color: #111; font-weight: 600; }
+  .tab:hover:not(.active) { color: #444; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* LISTA */
+  .cat-block { margin-bottom: 40px; }
+  .cat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .cat-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #555; }
+  .cat-count { font-size: 12px; color: #aaa; background: #f0eeea; padding: 2px 8px; border-radius: 20px; }
+
+  .idea-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 620px) { .idea-grid { grid-template-columns: 1fr; } }
+
+  .idea-card { background: #fff; border: 1px solid #e8e6df; border-radius: 8px; padding: 14px 16px; position: relative; }
+  .idea-card:hover { border-color: #ccc; }
+  .idea-num { font-size: 11px; color: #bbb; font-weight: 600; margin-bottom: 4px; display: block; }
+  .idea-title { font-size: 14px; font-weight: 700; color: #1a1a18; margin-bottom: 6px; line-height: 1.4; }
+  .idea-desc { font-size: 13px; color: #555; line-height: 1.55; }
+  .idea-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-top: 8px; font-weight: 600; }
+
+  /* Cores das categorias */
+  .c-azul .cat-dot { background: #2a6db5; }
+  .c-verde .cat-dot { background: #2e8b57; }
+  .c-amber .cat-dot { background: #c07a10; }
+  .c-coral .cat-dot { background: #c04a30; }
+  .c-teal .cat-dot { background: #1a8080; }
+  .c-roxo .cat-dot { background: #6a4ab5; }
+  .c-cinza .cat-dot { background: #6a6a60; }
+  .c-preto .cat-dot { background: #222; }
+
+  .tag-azul { background: #e8f0fb; color: #2a6db5; }
+  .tag-verde { background: #e4f2eb; color: #2e7a50; }
+  .tag-amber { background: #fef3e0; color: #b06a08; }
+  .tag-coral { background: #faeae6; color: #a03820; }
+  .tag-teal { background: #e0f0f0; color: #1a7070; }
+  .tag-roxo { background: #ede8f8; color: #5a3aa5; }
+  .tag-cinza { background: #f0eeea; color: #555; }
+
+  /* PLANEJAMENTO */
+  .pilares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 40px; }
+  .pilar { background: #fff; border: 1px solid #e8e6df; border-radius: 8px; padding: 16px; }
+  .pilar-icon { font-size: 22px; margin-bottom: 8px; }
+  .pilar-name { font-size: 13px; font-weight: 700; color: #111; margin-bottom: 4px; }
+  .pilar-desc { font-size: 12px; color: #777; line-height: 1.5; }
+
+  .semana-block { margin-bottom: 36px; }
+  .semana-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e8e6df; }
+  .semana-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #aaa; }
+  .semana-foco { font-size: 15px; font-weight: 700; color: #111; }
+
+  .semana-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 620px) { .semana-grid { grid-template-columns: 1fr; } .pilares { grid-template-columns: 1fr; } }
+
+  .item-semana { background: #fff; border: 1px solid #e8e6df; border-radius: 8px; padding: 14px; }
+  .item-tipo { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .tipo-feed { color: #2a6db5; }
+  .tipo-captacao { color: #c04a30; }
+  .tipo-stories { color: #6a4ab5; }
+  .item-titulo { font-size: 13px; font-weight: 700; color: #1a1a18; margin-bottom: 4px; line-height: 1.4; }
+  .item-ref { font-size: 12px; color: #888; }
+
+  .backlog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  @media (max-width: 620px) { .backlog-grid { grid-template-columns: 1fr 1fr; } }
+  .backlog-item { background: #f7f5f0; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #555; border: 1px solid #ede9e0; }
+  .backlog-item b { color: #333; display: block; margin-bottom: 2px; font-size: 12px; }
+
+  .posicionamento-list { background: #fff; border: 1px solid #e8e6df; border-radius: 8px; padding: 20px 24px; }
+  .pos-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0eeea; }
+  .pos-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .pos-bullet { width: 22px; height: 22px; border-radius: 50%; background: #f0eeea; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #666; flex-shrink: 0; margin-top: 1px; }
+  .pos-text { font-size: 13px; color: #444; line-height: 1.6; }
+  .pos-text strong { color: #111; }
+
+  .persona-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; }
+  @media (max-width: 620px) { .persona-grid { grid-template-columns: 1fr; } }
+  .persona-card { border-radius: 8px; padding: 16px; }
+  .persona-card.p1 { background: #e8f0fb; border: 1px solid #c5d8f5; }
+  .persona-card.p2 { background: #faeae6; border: 1px solid #f5c5b8; }
+  .persona-card.p3 { background: #e4f2eb; border: 1px solid #b8e0c8; }
+  .persona-num { font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .p1 .persona-num { color: #2a6db5; }
+  .p2 .persona-num { color: #c04a30; }
+  .p3 .persona-num { color: #2e8b57; }
+  .persona-nome { font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px; }
+  .persona-desc { font-size: 12px; color: #555; line-height: 1.5; }
+
+  section { margin-bottom: 48px; }
+  section > h2 { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid #e8e6df; }
+
+  .nota { background: #fffbe8; border: 1px solid #f0e68a; border-radius: 8px; padding: 14px 18px; font-size: 13px; color: #6a5a00; margin-bottom: 32px; line-height: 1.6; }
+  .nota strong { color: #4a3d00; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>YOUBOX Pompéu — Ideias &amp; Planejamento</h1>
+  <p class="subtitle">Extraído da reunião de 24/04 · Método: pesquisa → posicionamento → análise → planejamento de conteúdo</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showView('lista')">Lista de ideias</button>
+    <button class="tab" onclick="showView('plano')">Planejamento tático</button>
+    <button class="tab" onclick="showView('pos')">Posicionamento</button>
+  </div>
+
+  <!-- VIEW 1: LISTA DE IDEIAS -->
+  <div id="lista" class="view active">
+
+    <!-- A: DIDÁTICA -->
+    <div class="cat-block c-azul">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">A · Didática e autoridade do Marcelo</span>
+        <span class="cat-count">7 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">A1</span>
+          <div class="idea-title">POV do aluno na aula</div>
+          <div class="idea-desc">Câmera no ponto de vista do aluno mostrando como Marcelo cuida durante a aula. Cortes: corrigindo, motivando, acompanhando. Frase final: "É assim que cuidamos de você na YOUBOX."</div>
+          <span class="idea-tag tag-azul">Fabrício sugeriu: câmera no aluno, não no Marcelo</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">A2</span>
+          <div class="idea-title">Série de correção de exercício</div>
+          <div class="idea-desc">Marcelo explica: onde as pessoas erram, o jeito certo, o benefício de fazer correto. Ex: agachamento, deadlift. Gravar na aula real com microfone de lapela + tripé. Falar para câmera, não só para quem está na aula.</div>
+          <span class="idea-tag tag-azul">Recorrente · 1–2x por semana</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">A3</span>
+          <div class="idea-title">Método da observação</div>
+          <div class="idea-desc">Marcelo explica por que se afasta depois de corrigir: observa de longe se o aluno executa sem a pressão de ser visto. Insight de experiência real. Diferencial genuíno.</div>
+          <span class="idea-tag tag-azul">Diferencial operacional</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">A4</span>
+          <div class="idea-title">Progressão de movimento</div>
+          <div class="idea-desc">Marcelo mostrando versão básica → intermediária → avançada de um movimento. "A resposta não precisa ser explicada, precisa ser vista." Perfeito para quebrar o medo de quem acha que não vai dar conta.</div>
+          <span class="idea-tag tag-azul">Quebra objeção + autoridade</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">A5</span>
+          <div class="idea-title">Gancho de autoridade: 10 anos</div>
+          <div class="idea-desc">"Se você não tá evoluindo no movimento, presta atenção. Depois de 10 anos dando aula, olha o que eu descobri." Explica a técnica, depois CTA para aula experimental.</div>
+          <span class="idea-tag tag-azul">Gancho forte · CTA</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">A6</span>
+          <div class="idea-title">Quadro semanal de movimentos</div>
+          <div class="idea-desc">Segunda: movimento X. Terça: Y. Quarta: Z. Ideia do próprio Marcelo. Mostra de forma visual e simples que o treino muda todo dia — principal diferencial em relação à musculação.</div>
+          <span class="idea-tag tag-azul">Ideia do Marcelo · Recorrente</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">A7</span>
+          <div class="idea-title">Acompanhamento individual no coletivo</div>
+          <div class="idea-desc">Frase-diferencial do negócio. Vídeo mostrando Marcelo atendendo cada aluno individualmente durante a aula coletiva. É o principal diferencial identificado na pesquisa.</div>
+          <span class="idea-tag tag-azul">Diferencial central</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- B: PROVA SOCIAL -->
+    <div class="cat-block c-verde">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">B · Prova social</span>
+        <span class="cat-count">5 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">B1</span>
+          <div class="idea-title">Aluno que veio de outro box</div>
+          <div class="idea-desc">Estava travado no movimento, não evoluía. Veio para a YOUBOX, Marcelo ajudou, high five. Marcelo olha pra câmera: "Também tá travado no movimento? Vem cá que eu te ajudo." Exercício escolhido: o mais desejado pelas mulheres (toes to bar, bar muscle up).</div>
+          <span class="idea-tag tag-verde">Persona 3 · Quem busca evolução</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">B2</span>
+          <div class="idea-title">Aluno que saiu da musculação</div>
+          <div class="idea-desc">Gancho: "Tentei musculação, mas não gostei." Achou monótono, sem resultado, sem conexão. Na YOUBOX se encontrou. Perguntas direcionadas na gravação para extrair exatamente esse arco da história.</div>
+          <span class="idea-tag tag-verde">Persona 1 · Perfil mais comum</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">B3</span>
+          <div class="idea-title">Ansiedade e saúde mental</div>
+          <div class="idea-desc">Perfil como o da Paula: uma hora de tanta intensidade que você não consegue pensar em nada. "Descontava tudo que estava passando. Depois virou vício." Depoimento com perguntas direcionadas para esse gancho específico.</div>
+          <span class="idea-tag tag-verde">Resultado mais citado na pesquisa</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">B4</span>
+          <div class="idea-title">Iniciante absoluto</div>
+          <div class="idea-desc">Chegou sem coordenação, sem força, sem base nenhuma. Hoje treina assim. A curva de evolução é muito visível — e isso é motivante para quem tem medo de começar do zero.</div>
+          <span class="idea-tag tag-verde">Persona 2 · Quem tem medo</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">B5</span>
+          <div class="idea-title">Vídeo personalizado para prospect</div>
+          <div class="idea-desc">Marcelo grava um vídeo chamando a pessoa pelo nome (ex: "Dona Renata"), explica como vai cuidar dela especificamente, mostra os pesos pequenos que ela vai usar, tira os medos antes mesmo de ela chegar. Ideia surgiu do caso da mãe da Paula.</div>
+          <span class="idea-tag tag-verde">Ideia da Paula · Alta conversão</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- C: NARRATIVAS -->
+    <div class="cat-block c-amber">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">C · Narrativas e historinhas</span>
+        <span class="cat-count">6 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">C1</span>
+          <div class="idea-title">Campanha Mês das Mães</div>
+          <div class="idea-desc">Diálogo entre duas amigas: uma sobrecarregada (criança no colo, sacolinha de compras), outra com roupa de academia. Dores relatadas na pesquisa viram fala da personagem: cansaço, não se reconhecer mais como mulher. Termina com convite e promoção.</div>
+          <span class="idea-tag tag-amber">Roteiro pronto · Urgente</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">C2</span>
+          <div class="idea-title">Cabeça bagunçada vs organizada</div>
+          <div class="idea-desc">Ideia do Fabrício. Antes de treinar: imagem com linhas caóticas + áudio de várias vozes sobrepostas. Depois de treinar: uma linha limpa + música tranquila. Simples, sem narração, viral. Modelo de comunicação dos perfis mais viralizados do mundo.</div>
+          <span class="idea-tag tag-amber">Ideia do Fabrício · Alto potencial viral</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">C3</span>
+          <div class="idea-title">Lista de tarefas: treino vs sem treino</div>
+          <div class="idea-desc">Ideia do Fabrício. Dia sem treino: lista de tarefas todas com X vermelho (não cumpridas). Dia com treino: todas com check verde. Mensagem direta sobre produtividade. Sem texto, sem narração.</div>
+          <span class="idea-tag tag-amber">Ideia do Fabrício · Simples e eficaz</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">C4</span>
+          <div class="idea-title">Humor melhorou / casamento</div>
+          <div class="idea-desc">Pessoa brava em casa. Esposa manda fazer aula. Ele vai, treina, volta com buquê de flor e chocolate. "O box salvou meu casamento." Historinha leve sobre transformação de humor. Ângulo diferente e memorável.</div>
+          <span class="idea-tag tag-amber">Tom leve · Humor</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">C5</span>
+          <div class="idea-title">Saúde mental: desligar a cabeça</div>
+          <div class="idea-desc">Pessoa com mil vozes na cabeça, ansiosa. Marcelo percebe, convida para aula. Após o treino, ela sai leve, cabeça em paz. Música clássica/violino no fundo. Formato antes/durante/depois. Mostrar o que a pesquisa confirmou mas ninguém estava comunicando.</div>
+          <span class="idea-tag tag-amber">Resultado mais citado e menos comunicado</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">C6</span>
+          <div class="idea-title">Autoestima e autoimagem</div>
+          <div class="idea-desc">Pessoa insegura, imagem distorcida no espelho (se vê maior do que é). Após treino, se vê com confiança. "O box melhorou minha autoestima. Com mais confiança consigo me posicionar melhor no dia a dia." Atenção: não entrar na seara de "saúde mental" — focar em autoestima e confiança.</div>
+          <span class="idea-tag tag-amber">Com cuidado no tom</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- D: QUEBRA DE OBJEÇÃO -->
+    <div class="cat-block c-coral">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">D · Quebra de objeção</span>
+        <span class="cat-count">4 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">D1</span>
+          <div class="idea-title">"CrossFit é muito intenso para mim"</div>
+          <div class="idea-desc">A objeção mais comum na pesquisa. Mostrar movimentos simples sendo executados por pessoas comuns — não atletas, não campeonatos. Evitar repostar só os PRs e movimentos avançados: eles reforçam exatamente essa objeção.</div>
+          <span class="idea-tag tag-coral">Objeção mais frequente</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">D2</span>
+          <div class="idea-title">"Já tentei e não fui adiante"</div>
+          <div class="idea-desc">Primeiro validar a experiência anterior: o problema não era a pessoa, era o ambiente monótono. Só depois mostrar a diferença. "Quem largou a academia não parou por falta de vontade. Parou porque o ambiente não segurava."</div>
+          <span class="idea-tag tag-coral">Validar antes de vender</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">D3</span>
+          <div class="idea-title">"Não tenho coordenação para isso"</div>
+          <div class="idea-desc">Mostrar progressão real de iniciante absoluto — coordenação se desenvolve. Pessoas que chegaram sem base nenhuma e hoje treinam bem. Tirar a impressão de que coordenação é pré-requisito.</div>
+          <span class="idea-tag tag-coral">Persona 2 · Iniciante</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">D4</span>
+          <div class="idea-title">Variedade vs monotonia</div>
+          <div class="idea-desc">Mostrar de forma visual: "todo dia o mesmo treino na academia" vs "na YOUBOX o treino muda todo dia." Esse é o principal motivo de abandono da musculação resolvido pela modalidade. Comunicar com clareza.</div>
+          <span class="idea-tag tag-coral">Principal diferencial vs academia</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- E: AULA EXPERIMENTAL / AMBIENTE -->
+    <div class="cat-block c-teal">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">E · Aula experimental e ambiente</span>
+        <span class="cat-count">4 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">E1</span>
+          <div class="idea-title">Passo a passo da aula experimental</div>
+          <div class="idea-desc">Chegada → recepção do Marcelo → explicação → aula → saída. Enxugar em ~1 minuto de vídeo. Fixar no perfil e usar em tráfego pago. Prioridade máxima: quem está em dúvida precisa de um primeiro passo pequeno e claro.</div>
+          <span class="idea-tag tag-teal">Prioridade máxima · Tráfego pago</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">E2</span>
+          <div class="idea-title">Recepção do aluno novo</div>
+          <div class="idea-desc">Marcelo apresenta o aluno novo para a turma — mas pergunta antes discretamente se a pessoa aceita. Protocolo: conversa prévia, pergunta com sorriso, sem pressão. Ideia do Fabrício: deixar a pessoa escolher. Filmar esse momento.</div>
+          <span class="idea-tag tag-teal">Ideia do Fabrício · Protocolo + conteúdo</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">E3</span>
+          <div class="idea-title">Ambiente organizado e acolhedor</div>
+          <div class="idea-desc">Mostrar sem dizer: aluno chega, pega o kettlebell no lugar certo, outro aluno cumprimenta, Marcelo sorri. A organização e o acolhimento aparecem naturalmente. Não fazer vídeo de "chão limpo" — isso é o mínimo.</div>
+          <span class="idea-tag tag-teal">Mostrar, não dizer</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">E4</span>
+          <div class="idea-title">Duplas e laços no treino</div>
+          <div class="idea-desc">Paula já gravou dois irmãos treinando juntos no trenão. Fácil de fazer. Mostrar laços que se formam naturalmente. Pode virar série: "Pessoas que começaram juntas na YOUBOX."</div>
+          <span class="idea-tag tag-teal">Ideia da Paula · Já tem material</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- F: STORIES / POSTS -->
+    <div class="cat-block c-roxo">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">F · Posts estáticos e stories</span>
+        <span class="cat-count">4 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">F1</span>
+          <div class="idea-title">Frases de alunos</div>
+          <div class="idea-desc">"Meu dia só começa depois do treino." / "O único lugar que não consigo pensar em nenhum problema." / "Sou muito mais produtiva nos dias que treino." Para stories, posts estáticos, camisetas, mural interno.</div>
+          <span class="idea-tag tag-roxo">Material pronto da pesquisa</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">F2</span>
+          <div class="idea-title">Filtros de story com falas dos alunos</div>
+          <div class="idea-desc">"Vai ter burp?" e outras falas características de alunos virando filtros de story. Alunos usam quando postam, marcam o @youbox, a YOUBOX reposta. Gera identificação e engajamento orgânico genuíno.</div>
+          <span class="idea-tag tag-roxo">Engajamento orgânico</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">F3</span>
+          <div class="idea-title">"Amizades que vão além do treino"</div>
+          <div class="idea-desc">Foto de dois alunos conversando + frase. Comunica o ambiente sem precisar explicar. "Amizades que vão além do treino" já é uma frase quase slogan. Apareceu em quase todas as respostas da pesquisa.</div>
+          <span class="idea-tag tag-roxo">Quase slogan · Feed + stories</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">F4</span>
+          <div class="idea-title">Carrossel de comunidade</div>
+          <div class="idea-desc">Série de fotos naturais do cotidiano: pós-treino, alunos conversando, tomando café. Uma foto simples de dois alunos já comunica tudo. A referência foi a barbearia que lava carro: "Que pessoal legal. Quando precisar, vou lá."</div>
+          <span class="idea-tag tag-roxo">Sensação de "pessoal legal"</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- G: AÇÕES OPERACIONAIS -->
+    <div class="cat-block c-cinza">
+      <div class="cat-header">
+        <div class="cat-dot"></div>
+        <span class="cat-title">G · Ações operacionais que geram conteúdo</span>
+        <span class="cat-count">4 ideias</span>
+      </div>
+      <div class="idea-grid">
+
+        <div class="idea-card">
+          <span class="idea-num">G1</span>
+          <div class="idea-title">Tradição do aniversariante com bolo</div>
+          <div class="idea-desc">Todo aniversariante traz bolo, turma canta parabéns. Já usado por outro box cliente. Filmar = conteúdo de comunidade orgânico. Não precisa forçar o conteúdo — a circunstância gera o material.</div>
+          <span class="idea-tag tag-cinza">Cria circunstância + gera conteúdo</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">G2</span>
+          <div class="idea-title">Exercícios em dupla / trio na aula</div>
+          <div class="idea-desc">Criar circunstâncias para amizades acontecerem: alongamento em dupla, exercício onde um conta para o outro, um segura o equipamento enquanto o outro executa. Mais conexão = mais material real para filmar.</div>
+          <span class="idea-tag tag-cinza">Retenção + conteúdo</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">G3</span>
+          <div class="idea-title">Evento "Traga três convidados"</div>
+          <div class="idea-desc">Cada aluno traz três convidados com roupa igual ou participam de desafio em grupo. Gera engajamento real e conteúdo. Cria circunstância para conexão entre alunos e novos potenciais clientes.</div>
+          <span class="idea-tag tag-cinza">Captação + comunidade</span>
+        </div>
+
+        <div class="idea-card">
+          <span class="idea-num">G4</span>
+          <div class="idea-title">Amigo secreto de fim de ano</div>
+          <div class="idea-desc">Tradição simples que cria vínculos. Filmar a revelação. Mesmo princípio do aniversariante: criar a circunstância para o conteúdo acontecer, não forçar o conteúdo.</div>
+          <span class="idea-tag tag-cinza">Fim de ano · Planejamento antecipado</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VIEW 2: PLANEJAMENTO TÁTICO -->
+  <div id="plano" class="view">
+
+    <div class="nota">
+      <strong>Base do planejamento:</strong> 1–2 vídeos por semana no feed, stories frequentes. Três pilares de conteúdo conforme definido na reunião.
+    </div>
+
+    <div class="pilares">
+      <div class="pilar">
+        <div class="pilar-icon">📚</div>
+        <div class="pilar-name">Educativo / Inspiracional</div>
+        <div class="pilar-desc">Educar, quebrar objeção, gerar confiança. Maioria do feed. Conteúdos que chegam pelas pessoas certas.</div>
+      </div>
+      <div class="pilar">
+        <div class="pilar-icon">🎯</div>
+        <div class="pilar-name">Captação</div>
+        <div class="pilar-desc">Convite direto para aula experimental. Menor volume, mas necessário. Ir para tráfego pago.</div>
+      </div>
+      <div class="pilar">
+        <div class="pilar-icon">💬</div>
+        <div class="pilar-name">Engajamento</div>
+        <div class="pilar-desc">Conversar com quem já segue. Frases, stories, bastidores. Feed + stories.</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Semana 1 — Apresentar o método e o diferencial</h2>
+      <div class="semana-grid">
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Educativo</div>
+          <div class="item-titulo">Gancho de autoridade: 10 anos de experiência</div>
+          <div class="item-ref">→ Ideia A5 + A2. Marcelo explica técnica, mostra erro comum, correção. CTA: "vem conhecer uma aula."</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Prova social</div>
+          <div class="item-titulo">Aluno que saiu da musculação</div>
+          <div class="item-ref">→ Ideia B2. Perfil mais comum na pesquisa. Gancho: "Tentei musculação, mas não gostei."</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-stories">Stories</div>
+          <div class="item-titulo">Frases de alunos</div>
+          <div class="item-ref">→ Ideia F1. "Meu dia só começa depois do treino." Foto simples + frase.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Semana 2 — Quebrar as objeções principais</h2>
+      <div class="semana-grid">
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Quebra objeção</div>
+          <div class="item-titulo">"CrossFit é muito intenso para mim"</div>
+          <div class="item-ref">→ Ideia D1. Movimentos simples, pessoas comuns, progressão. Sem atletas, sem PR.</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Narrativa</div>
+          <div class="item-titulo">Cabeça bagunçada vs organizada</div>
+          <div class="item-ref">→ Ideia C2. Ideia do Fabrício. Linhas caóticas → linha limpa. Viral, sem narração.</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-stories">Stories</div>
+          <div class="item-titulo">Filtro com frase engraçada de aluno</div>
+          <div class="item-ref">→ Ideia F2. "Vai ter burp?" Alunos usam, marcam @, box reposta.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Semana 3 — Mostrar o ambiente e a comunidade</h2>
+      <div class="semana-grid">
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Educativo</div>
+          <div class="item-titulo">POV do aluno na aula</div>
+          <div class="item-ref">→ Ideia A1. Câmera no aluno. Como o Marcelo cuida durante a aula. "É assim que cuidamos de você."</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Comunidade</div>
+          <div class="item-titulo">Amizades além do treino</div>
+          <div class="item-ref">→ Ideia F3 + E4. Foto de duplas, irmãos, pós-treino. "Amizades que vão além do treino."</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-stories">Stories</div>
+          <div class="item-titulo">Bastidor do dia a dia</div>
+          <div class="item-ref">→ Ideia E3. Ambiente organizado, alunos se cumprimentando. Mostrar, não dizer.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Semana 4 — Captação direta e reforço de confiança</h2>
+      <div class="semana-grid">
+        <div class="item-semana">
+          <div class="item-tipo tipo-captacao">Feed · Captação</div>
+          <div class="item-titulo">Passo a passo da aula experimental</div>
+          <div class="item-ref">→ Ideia E1. Fixar no perfil + tráfego pago. CTA direto. Prioridade máxima da reunião.</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-feed">Feed · Prova social</div>
+          <div class="item-titulo">Ansiedade e saúde mental</div>
+          <div class="item-ref">→ Ideia B3. Resultado mais citado na pesquisa, menos explorado na comunicação atual.</div>
+        </div>
+        <div class="item-semana">
+          <div class="item-tipo tipo-stories">Stories</div>
+          <div class="item-titulo">CTA para aula experimental</div>
+          <div class="item-ref">→ Direto. Depoimento rápido de aluno + link/DM para agendamento.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Backlog — Próximas rodadas</h2>
+      <div class="backlog-grid">
+        <div class="backlog-item"><b>C1</b>Campanha Mês das Mães · diálogo entre amigas · roteiro pronto</div>
+        <div class="backlog-item"><b>A6</b>Quadro semanal de movimentos · ideia do Marcelo</div>
+        <div class="backlog-item"><b>B5</b>Vídeo personalizado para prospect pelo nome</div>
+        <div class="backlog-item"><b>A3</b>Método de observação do Marcelo · diferencial genuíno</div>
+        <div class="backlog-item"><b>C3</b>Lista de tarefas: treino vs sem treino · ideia Fabrício</div>
+        <div class="backlog-item"><b>C4</b>Historinha: humor melhorou / casamento salvo</div>
+        <div class="backlog-item"><b>D2</b>Validar experiência anterior antes de vender</div>
+        <div class="backlog-item"><b>G1</b>Tradição do aniversariante com bolo</div>
+        <div class="backlog-item"><b>C5</b>Saúde mental: desligar a cabeça · antes/durante/depois</div>
+        <div class="backlog-item"><b>D4</b>Variedade vs monotonia · visual direto</div>
+        <div class="backlog-item"><b>G2</b>Exercícios em dupla / criar circunstâncias de amizade</div>
+        <div class="backlog-item"><b>C6</b>Autoestima e autoimagem · tom cuidadoso</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- VIEW 3: POSICIONAMENTO -->
+  <div id="pos" class="view">
+
+    <section>
+      <h2>Pontos de posicionamento fixos</h2>
+      <div class="posicionamento-list">
+        <div class="pos-item">
+          <div class="pos-bullet">P1</div>
+          <div class="pos-text"><strong>Sempre "box" e "YOUBOX", nunca "cross."</strong> O resultado é da YOUBOX e do Marcelo, não da modalidade. O crédito precisa ficar no lugar certo. Educar os alunos a falar da mesma forma quando indicam amigos.</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet">P2</div>
+          <div class="pos-text"><strong>Não chamar aluno de "atleta."</strong> Marcelo já faz isso instintivamente — é um acerto. A palavra "atleta" reforça exatamente a percepção que a gente quer quebrar: "isso é só para atleta."</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet">P3</div>
+          <div class="pos-text"><strong>Tom de acolhimento, não de desafio.</strong> O público chega cansado e sobrecarregado. Tom deve ser "eu te entendo" — não "para de desculpa, sai do sofá." Para uma pessoa sobrecarregada, esse segundo tom piora a situação.</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet">P4</div>
+          <div class="pos-text"><strong>Linguagem acessível para aluno e não-aluno.</strong> Evitar "atleta", "PR", "comunidade" (abstrato demais). Usar "amizade", "companheirismo", "acompanhamento". A comunicação deve criar uma conversa que tanto quem é aluno quanto quem não é consiga participar.</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet">P5</div>
+          <div class="pos-text"><strong>Comunicar estética E disposição.</strong> A pessoa começa pela estética, mas fica pelo resto. Comunicar os dois juntos: o resultado estético é o gancho, disposição e saúde mental são o que sustenta.</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet">P6</div>
+          <div class="pos-text"><strong>Marcelo influencia o que os alunos falam.</strong> O que ele repete na aula, o aluno carrega para fora. Ele é o principal influenciador do conteúdo gerado pelos próprios alunos. O que ele diz dentro do box vira comunicação orgânica.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Proposta de valor (saiu da reunião)</h2>
+      <div class="posicionamento-list">
+        <div class="pos-item">
+          <div class="pos-bullet" style="background:#e8f0fb;color:#2a6db5;">→</div>
+          <div class="pos-text">Box de crossfit em Pompéu com <strong>acompanhamento individual dentro de aulas coletivas</strong>, treinos que mudam todo dia, em um ambiente onde o aluno se sente parte de algo. Atende tanto quem está começando do zero quanto quem já treina e quer evoluir. Além do resultado estético, você também melhora disposição, saúde mental e constância.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>As três personas — quem a gente está falando</h2>
+      <div class="persona-grid">
+        <div class="persona-card p1">
+          <div class="persona-num">PERSONA 1</div>
+          <div class="persona-nome">Quem tentou e parou</div>
+          <div class="persona-desc">Já fez musculação, pilates, zumba. Achava monótono, não mantinha constância. Parou não por falta de vontade, mas porque o ambiente não segurava. Vai e volta. Precisa ver que aqui é diferente.</div>
+        </div>
+        <div class="persona-card p2">
+          <div class="persona-num">PERSONA 2</div>
+          <div class="persona-nome">Quem tem vontade mas tem medo</div>
+          <div class="persona-desc">Sempre quis tentar, mas acha que não vai dar conta: intensidade, coordenação, peso, ambiente novo. Fica "namorando" por meses. Precisa de um primeiro passo pequeno e claro para ganhar confiança.</div>
+        </div>
+        <div class="persona-card p3">
+          <div class="persona-num">PERSONA 3</div>
+          <div class="persona-nome">Quem está em Pompéu e quer acompanhamento</div>
+          <div class="persona-desc">Mora na cidade, quer resultado real, valoriza o acompanhamento próximo. Pode estar em outro box ou numa academia comum. A didática do Marcelo e o acompanhamento individual são os diferenciais decisivos para esse perfil.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>O que evitar na comunicação</h2>
+      <div class="posicionamento-list">
+        <div class="pos-item">
+          <div class="pos-bullet" style="background:#faeae6;color:#c04a30;">✕</div>
+          <div class="pos-text"><strong>Carga absurda no feed.</strong> Postar só o PR, o atleta, o movimento avançado reforça a percepção de que "isso não é para mim."</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet" style="background:#faeae6;color:#c04a30;">✕</div>
+          <div class="pos-text"><strong>Promessas genéricas sem prova.</strong> "Mude sua vida" sem respaldo de prova social específica não conecta.</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet" style="background:#faeae6;color:#c04a30;">✕</div>
+          <div class="pos-text"><strong>Linguagem de academia padrão.</strong> "Supere seus limites", "disciplina acima de tudo", "atleta que há em você." Esse vocabulário já foi banalizado.</div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-bullet" style="background:#faeae6;color:#c04a30;">✕</div>
+          <div class="pos-text"><strong>Sempre os mesmos alunos no conteúdo.</strong> Como disse a Pâmela: é natural gravar quem já tem costume de aparecer, mas precisa variar para não excluir quem não aparece e gerar identificação mais ampla.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
